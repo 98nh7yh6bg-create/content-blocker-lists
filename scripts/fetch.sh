@@ -106,6 +106,20 @@ fetch lang-ko.txt \
 max_age=120 fetch lang-el.txt \
   https://www.void.gr/kargig/void-gr-filters.txt
 
+# Extra lists people can turn on in Lens (`extraLists`): AdGuard's Mobile Ads
+# and Tracking Protection filters, in the shorter versions AdGuard makes for
+# iPhones, and HaGeZi's Fake (scam and fake sites) and Gambling mini.
+fetch extra-mobile.txt \
+  https://filters.adtidy.org/ios/filters/11_optimized.txt
+fetch extra-trackers.txt \
+  https://filters.adtidy.org/ios/filters/3_optimized.txt
+fetch extra-scams.txt \
+  https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/fake.txt \
+  https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/fake.txt
+fetch extra-gambling.txt \
+  https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/gambling.mini.txt \
+  https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/gambling.mini.txt
+
 # The parts of YouTube's data Lens takes out come from uBlock Origin's and
 # AdGuard's rules (scripts/youtube.py). These files don't start the way `fetch`
 # checks and carry no date of their own. All of them or none, so the last

@@ -20,6 +20,13 @@
 # Page rules (only YouTube's so far) are names of data Lens takes out of a
 # page: under `pageRules`, which older apps don't read.
 #
+# Extra lists (AdGuard's Mobile Ads and Tracking Protection, HaGeZi's Fake
+# and Gambling mini) are ones people turn on in Lens (Settings › Privacy &
+# Security › More Block Lists): under `extraLists`, which apps download only
+# once turned on. Not `optionalLists`: builds before them download every
+# optional list and attach any they don't know, so all of them would have
+# been on for everyone.
+#
 # Language lists (RU AdList, EasyList Germany...) block ads on sites in one
 # language, on top of EasyList: under `languageLists`, each with the languages
 # it's for. Apps download only the ones for their phone's languages; older
@@ -46,7 +53,7 @@ convert() {
       version=$(gh release download "$tag" --pattern manifest.json --output - | python3 -c '
 import json, sys
 manifest = json.load(sys.stdin)
-entry = next((e for e in manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("domainLists", []) + manifest.get("pageRules", []) + manifest.get("languageLists", []) if e["name"] == sys.argv[1]), {})
+entry = next((e for e in manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("domainLists", []) + manifest.get("pageRules", []) + manifest.get("languageLists", []) + manifest.get("extraLists", []) if e["name"] == sys.argv[1]), {})
 print(entry.get("sourceVersion") or manifest["version"])' "$name") || version=""
       echo "$name" >> work/kept.txt
     elif [ -n "$optional" ]; then
@@ -239,6 +246,17 @@ convert lang-tr lang-tr.txt "AdGuard Turkish filter" "https://github.com/Adguard
 convert lang-ko lang-ko.txt "filterslists-KO Classic" "https://github.com/FilteringDev/filterslists-KO" drop optional
 convert lang-el lang-el.txt "Greek AdBlock Filter" "https://github.com/kargig/greek-adblockplus-filter" drop optional
 
+# The extra lists, like EasyList without its generic hiding rules. HaGeZi's
+# start with an `[Adblock Plus]` line, which the converter would take for a
+# rule: it goes.
+for source in extra-scams.txt extra-gambling.txt; do
+  if [ -f "sources/$source" ]; then sed -i.bak '/^\[Adblock Plus/d' "sources/$source" && rm -f "sources/$source.bak"; fi
+done
+convert extra-mobile extra-mobile.txt "AdGuard Mobile Ads filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional
+convert extra-trackers extra-trackers.txt "AdGuard Tracking Protection filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional
+convert extra-scams extra-scams.txt "HaGeZi's Fake" "https://github.com/hagezi/dns-blocklists" drop optional
+convert extra-gambling extra-gambling.txt "HaGeZi's Gambling mini" "https://github.com/hagezi/dns-blocklists" drop optional
+
 # HaGeZi's NSFW: adult sites, which Lens can keep out of history (Settings ›
 # Privacy & Security). Its `rules` count is the number of domains. Apps
 # download it and don't bundle it (GPL-3.0).
@@ -283,6 +301,19 @@ for name, (codes, licence) in LANGUAGES.items():
         entry["languages"] = codes
         entry["license"] = licence
         languages.append(entry)
+# The extra lists, each with its licence, which apps show with its name.
+EXTRA = {
+    "extra-mobile": "GPL-3.0",
+    "extra-trackers": "GPL-3.0",
+    "extra-scams": "GPL-3.0",
+    "extra-gambling": "GPL-3.0",
+}
+extra = []
+for name, licence in EXTRA.items():
+    if os.path.exists(f"work/entries/{name}.json"):
+        entry = json.load(open(f"work/entries/{name}.json"))
+        entry["license"] = licence
+        extra.append(entry)
 manifest = {
     "format": 1,
     # Identifies the build; rollbacks may put an older one live.
@@ -291,7 +322,7 @@ manifest = {
     "checkEveryHours": 24,
     "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     "converter": sys.argv[1],
-    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter",
+    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake and Gambling mini (GPL-3.0); https://github.com/hagezi/dns-blocklists",
     "lists": lists,
     # Lists apps attach only when the user turns them on.
     "optionalLists": optional,
@@ -302,6 +333,8 @@ manifest = {
     # Content blockers for sites in one language: apps download those for
     # their phone's languages (`languages`).
     "languageLists": languages,
+    # Content blockers people turn on in the app: downloaded only then.
+    "extraLists": extra,
 }
 # The build the App Store has, from app-store.json: Lens's TestFlight copies
 # ask testers to move over once it has caught up with theirs.
@@ -320,7 +353,7 @@ limit = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=i
 manifest = json.load(open("dist/manifest.json"))
 kept = set(open("work/kept.txt").read().split()) if os.path.exists("work/kept.txt") else set()
 stale = []
-for entry in manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("domainLists", []) + manifest.get("pageRules", []) + manifest.get("languageLists", []):
+for entry in manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("domainLists", []) + manifest.get("pageRules", []) + manifest.get("languageLists", []) + manifest.get("extraLists", []):
     version = str(entry.get("sourceVersion") or "")
     if entry["name"] in kept and version:
         updated = datetime.datetime.strptime(version[:12], "%Y%m%d%H%M").replace(tzinfo=datetime.timezone.utc)
