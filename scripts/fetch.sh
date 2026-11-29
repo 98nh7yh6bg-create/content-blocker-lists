@@ -108,7 +108,8 @@ max_age=120 fetch lang-el.txt \
 
 # Extra lists people can turn on in Lens (`extraLists`): AdGuard's Mobile Ads
 # and Tracking Protection filters, in the shorter versions AdGuard makes for
-# iPhones, and HaGeZi's Fake (scam and fake sites) and Gambling mini.
+# iPhones, and HaGeZi's Fake (scam and fake sites), Gambling mini and Multi
+# PRO mini.
 fetch extra-mobile.txt \
   https://filters.adtidy.org/ios/filters/11_optimized.txt
 fetch extra-trackers.txt \
@@ -119,6 +120,11 @@ fetch extra-scams.txt \
 fetch extra-gambling.txt \
   https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/gambling.mini.txt \
   https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/gambling.mini.txt
+# HaGeZi's Multi PRO, in its mini version (the full one is over WebKit's
+# 150,000 rules a list); a user asked for it (Max, 29 Nov).
+fetch extra-multi.txt \
+  https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.mini.txt \
+  https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.mini.txt
 
 # The parts of YouTube's data Lens takes out come from uBlock Origin's and
 # AdGuard's rules (scripts/youtube.py). These files don't start the way `fetch`

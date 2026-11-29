@@ -20,8 +20,8 @@
 # Page rules (only YouTube's so far) are names of data Lens takes out of a
 # page: under `pageRules`, which older apps don't read.
 #
-# Extra lists (AdGuard's Mobile Ads and Tracking Protection, HaGeZi's Fake
-# and Gambling mini) are ones people turn on in Lens (Settings › Privacy &
+# Extra lists (AdGuard's Mobile Ads and Tracking Protection, HaGeZi's Fake,
+# Gambling mini and Multi PRO mini) are ones people turn on in Lens (Settings › Privacy &
 # Security › More Block Lists): under `extraLists`, which apps download only
 # once turned on. Not `optionalLists`: builds before them download every
 # optional list and attach any they don't know, so all of them would have
@@ -249,13 +249,29 @@ convert lang-el lang-el.txt "Greek AdBlock Filter" "https://github.com/kargig/gr
 # The extra lists, like EasyList without its generic hiding rules. HaGeZi's
 # start with an `[Adblock Plus]` line, which the converter would take for a
 # rule: it goes.
-for source in extra-scams.txt extra-gambling.txt; do
+for source in extra-scams.txt extra-gambling.txt extra-multi.txt; do
   if [ -f "sources/$source" ]; then sed -i.bak '/^\[Adblock Plus/d' "sources/$source" && rm -f "sources/$source.bak"; fi
 done
+# Multi PRO mini without the sites EasyList and EasyPrivacy already block
+# (about a fifth of it), as for the pop-ups list: lighter on the phone.
+if [ -f sources/extra-multi.txt ]; then
+  python3 - <<'PY'
+import os
+known = set()
+for name in ("easylist.txt", "easyprivacy.txt"):
+    if os.path.exists(f"sources/{name}"):
+        known |= {line.strip() for line in open(f"sources/{name}", encoding="utf-8") if line.startswith("||")}
+lines = open("sources/extra-multi.txt", encoding="utf-8").read().splitlines()
+kept = [line for line in lines if not (line.startswith("||") and line.strip() in known)]
+open("sources/extra-multi.txt", "w", encoding="utf-8").write("\n".join(kept) + "\n")
+print(f"extra-multi: {sum(l.startswith('||') for l in kept)} sites (the rest already in EasyList or EasyPrivacy)")
+PY
+fi
 convert extra-mobile extra-mobile.txt "AdGuard Mobile Ads filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional
 convert extra-trackers extra-trackers.txt "AdGuard Tracking Protection filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional
 convert extra-scams extra-scams.txt "HaGeZi's Fake" "https://github.com/hagezi/dns-blocklists" drop optional
 convert extra-gambling extra-gambling.txt "HaGeZi's Gambling mini" "https://github.com/hagezi/dns-blocklists" drop optional
+convert extra-multi extra-multi.txt "HaGeZi's Multi PRO mini" "https://github.com/hagezi/dns-blocklists" drop optional
 
 # HaGeZi's NSFW: adult sites, which Lens can keep out of history (Settings ›
 # Privacy & Security). Its `rules` count is the number of domains. Apps
@@ -307,6 +323,7 @@ EXTRA = {
     "extra-trackers": "GPL-3.0",
     "extra-scams": "GPL-3.0",
     "extra-gambling": "GPL-3.0",
+    "extra-multi": "GPL-3.0",
 }
 extra = []
 for name, licence in EXTRA.items():
@@ -322,7 +339,7 @@ manifest = {
     "checkEveryHours": 24,
     "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     "converter": sys.argv[1],
-    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake and Gambling mini (GPL-3.0); https://github.com/hagezi/dns-blocklists",
+    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake, Gambling mini and Multi PRO mini (GPL-3.0); https://github.com/hagezi/dns-blocklists",
     "lists": lists,
     # Lists apps attach only when the user turns them on.
     "optionalLists": optional,

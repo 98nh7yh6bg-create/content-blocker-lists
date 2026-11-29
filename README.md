@@ -32,12 +32,13 @@ Pull requests run the whole build as a dry run without publishing.
   list (newsletter and "open in app" pop-ups, chat and notification prompts,
   social widgets). Listed under `optionalLists`, which apps only use when the
   user turns it on; older app builds read only `lists` and never see it.
-- `extra-mobile.json`, `extra-trackers.json`, `extra-scams.json`, `extra-gambling.json` –
+- `extra-mobile.json`, `extra-trackers.json`, `extra-scams.json`, `extra-gambling.json`, `extra-multi.json` –
   extra lists people can turn on in Lens (Settings › Privacy & Security ›
   More Block Lists): [AdGuard's](https://github.com/AdguardTeam/AdguardFilters)
   Mobile Ads and Tracking Protection filters (the shorter versions AdGuard
   makes for iPhones), and [HaGeZi's](https://github.com/hagezi/dns-blocklists)
-  Fake (scam and fake sites) and Gambling mini. Converted like EasyList,
+  Fake (scam and fake sites), Gambling mini and Multi PRO mini (without the
+  sites EasyList and EasyPrivacy already block). Converted like EasyList,
   without generic hiding rules. Listed under `extraLists`, each with its
   `license`; apps download one only once it's turned on. Not under
   `optionalLists`: app builds before these download every optional list and
