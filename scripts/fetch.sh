@@ -33,10 +33,22 @@ fetch() {
     if [ -z "$version" ]; then
       version=$(grep -m 1 -i '^! Version:' "sources/$file.tmp" | tr -dc '0-9')
     fi
+    # malware-filter's lists: `! Updated: 2026-11-30T12:08:29Z`.
+    if [ -z "$version" ]; then
+      version=$(grep -m 1 -i '^! Updated:' "sources/$file.tmp" | tr -dc '0-9')
+    fi
     # The cookie list has no version line, only the time it last changed
     # (`! Last modified: 2026-10-22 09:50 UTC`), which reads the same way.
+    # uBlock Origin's write it as a mail date (`Sun, 29 Nov 2026 23:25:08
+    # +0000`), turned into the same digits here.
     if [ -z "$version" ]; then
-      version=$(grep -m 1 -i '^! Last modified:' "sources/$file.tmp" | tr -dc '0-9')
+      local modified
+      modified=$(grep -m 1 -i '^! Last modified:' "sources/$file.tmp" | sed 's/^! Last modified: *//I')
+      if echo "$modified" | grep -q '^[A-Za-z]'; then
+        version=$(python3 -c 'import sys, email.utils as e; print(e.parsedate_to_datetime(sys.argv[1]).strftime("%Y%m%d%H%M"))' "$modified" 2>/dev/null)
+      else
+        version=$(echo "$modified" | tr -dc '0-9')
+      fi
     fi
     # A day without a time (the Greek list's `2026102600`) reads as midnight.
     if [ -n "$version" ]; then version=$(printf '%-12.12s' "$version" | tr ' ' 0); fi
@@ -125,6 +137,23 @@ fetch extra-gambling.txt \
 fetch extra-multi.txt \
   https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.mini.txt \
   https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.mini.txt
+# Three more (Max, 30 Nov): uBlock Origin's own filters (ads and privacy,
+# merged into one list by build.sh), malware-filter's list of sites URLhaus
+# knows to spread malware (its whole-site version: the one with every
+# address is over WebKit's limit, 31 MB), and AdGuard's Mobile App Banners
+# ("open in app" prompts), in its iPhone version.
+fetch extra-ublock-ads.txt \
+  https://ublockorigin.github.io/uAssets/filters/filters.txt \
+  https://ublockorigin.pages.dev/filters/filters.txt
+fetch extra-ublock-privacy.txt \
+  https://ublockorigin.github.io/uAssets/filters/privacy.txt \
+  https://ublockorigin.pages.dev/filters/privacy.txt
+fetch extra-malware.txt \
+  https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-agh-online.txt \
+  https://malware-filter.pages.dev/urlhaus-filter-agh-online.txt \
+  https://curbengh.github.io/malware-filter/urlhaus-filter-agh-online.txt
+fetch extra-banners.txt \
+  https://filters.adtidy.org/ios/filters/20_optimized.txt
 
 # The parts of YouTube's data Lens takes out come from uBlock Origin's and
 # AdGuard's rules (scripts/youtube.py). These files don't start the way `fetch`

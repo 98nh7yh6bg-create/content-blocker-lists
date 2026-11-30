@@ -267,11 +267,20 @@ open("sources/extra-multi.txt", "w", encoding="utf-8").write("\n".join(kept) + "
 print(f"extra-multi: {sum(l.startswith('||') for l in kept)} sites (the rest already in EasyList or EasyPrivacy)")
 PY
 fi
+# uBlock Origin's ads and privacy filters, as one list; its version, the
+# newer of the two.
+if [ -f sources/extra-ublock-ads.txt ] || [ -f sources/extra-ublock-privacy.txt ]; then
+  cat sources/extra-ublock-ads.txt sources/extra-ublock-privacy.txt > sources/extra-ublock.txt 2>/dev/null
+  cat sources/extra-ublock-ads.txt.version sources/extra-ublock-privacy.txt.version 2>/dev/null | sort | tail -n 1 > sources/extra-ublock.txt.version
+fi
 convert extra-mobile extra-mobile.txt "AdGuard Mobile Ads filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional
 convert extra-trackers extra-trackers.txt "AdGuard Tracking Protection filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional
 convert extra-scams extra-scams.txt "HaGeZi's Fake" "https://github.com/hagezi/dns-blocklists" drop optional
 convert extra-gambling extra-gambling.txt "HaGeZi's Gambling mini" "https://github.com/hagezi/dns-blocklists" drop optional
 convert extra-multi extra-multi.txt "HaGeZi's Multi PRO mini" "https://github.com/hagezi/dns-blocklists" drop optional
+convert extra-ublock extra-ublock.txt "uBlock filters" "https://github.com/uBlockOrigin/uAssets" drop optional
+convert extra-malware extra-malware.txt "Online Malicious URL Blocklist" "https://gitlab.com/malware-filter/urlhaus-filter" drop optional
+convert extra-banners extra-banners.txt "AdGuard Mobile App Banners filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional
 
 # HaGeZi's NSFW: adult sites, which Lens can keep out of history (Settings ›
 # Privacy & Security). Its `rules` count is the number of domains. Apps
@@ -324,6 +333,9 @@ EXTRA = {
     "extra-scams": "GPL-3.0",
     "extra-gambling": "GPL-3.0",
     "extra-multi": "GPL-3.0",
+    "extra-ublock": "GPL-3.0",
+    "extra-malware": "CC0-1.0",
+    "extra-banners": "GPL-3.0",
 }
 extra = []
 for name, licence in EXTRA.items():
@@ -339,7 +351,7 @@ manifest = {
     "checkEveryHours": 24,
     "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     "converter": sys.argv[1],
-    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake, Gambling mini and Multi PRO mini (GPL-3.0); https://github.com/hagezi/dns-blocklists",
+    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake, Gambling mini and Multi PRO mini (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock filters and uBlock filters – Privacy (GPL-3.0); https://github.com/uBlockOrigin/uAssets. AdGuard Mobile App Banners filter (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. Online Malicious URL Blocklist (CC0 and MIT, from URLhaus, CC0); https://gitlab.com/malware-filter/urlhaus-filter",
     "lists": lists,
     # Lists apps attach only when the user turns them on.
     "optionalLists": optional,
