@@ -89,8 +89,9 @@ An everyday site on the adult list goes in `adult-allow.txt`.
 
 ## Safety checks
 
-A build isn't published if a list's rule count moves more than 20% from the last
-published build, or if any rule would block the main page of a major site, or if the adult list
+A build isn't published if a list loses more than 20% of its rules since the last
+published build (50% for HaGeZi's "mini" lists, extra-multi and extra-gambling, which
+swing a lot from day to day), or more than doubles, or if any rule would block the main page of a major site, or if the adult list
 names a major site. Run the
 workflow with **force** to publish anyway after checking.
 

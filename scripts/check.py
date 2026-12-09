@@ -3,7 +3,8 @@
 Sets PUBLISH=true in $GITHUB_ENV when the lists changed and look sane.
 Fails the job when they don't, unless FORCE is set:
 
-- a list lost more than 20% of its rules since the last published build, or
+- a list lost more than 20% of its rules since the last published build
+  (50% for HaGeZi's "mini" lists, which swing a lot by themselves), or
   more than doubled (growth alone is fine: build.sh caps every list at
   WebKit's limit, and upstream lists do grow, HaGeZi's pop-ups by 28% on
   18 Nov, which stopped two days' lists), or
@@ -19,6 +20,12 @@ import sys
 FORCE = bool(os.environ.get("FORCE"))
 MAX_SHRINK = 0.20
 MAX_GROWTH = 1.00
+# HaGeZi's "mini" lists keep only sites in this week's most-visited
+# rankings, so they swing by a quarter from one day to the next (pro.mini:
+# 79k, 93k, 108k, then 79k, then 96k sites, 3-8 Dec), which stopped all of
+# 7 Dec's lists. Losing half is still a broken download.
+CHURNING = {"extra-multi", "extra-gambling"}
+MAX_SHRINK_CHURNING = 0.50
 
 # Sites that must always load. A rule that blocks one of these pages outright
 # is almost certainly a mistake upstream.
@@ -139,7 +146,8 @@ def main():
                 continue
             change = (entry["rules"] - old["rules"]) / old["rules"]
             print(f"{entry['name']}: {old['rules']} -> {entry['rules']} rules ({change:+.1%})")
-            if change < -MAX_SHRINK or change > MAX_GROWTH:
+            shrink = MAX_SHRINK_CHURNING if entry["name"] in CHURNING else MAX_SHRINK
+            if change < -shrink or change > MAX_GROWTH:
                 problems.append(f"{entry['name']} changed by {change:+.0%} ({old['rules']} -> {entry['rules']})")
 
     for entry in manifest.get("domainLists", []):
