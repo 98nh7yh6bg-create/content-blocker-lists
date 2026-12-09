@@ -75,18 +75,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: scripts/build.sh
 
-      - name: Freshness
-        id: freshness
-        if: inputs.rollback_to == ''
-        run: echo "stale=$(cat work/stale.txt 2>/dev/null)" >> "$GITHUB_OUTPUT"
-
+      # A list that looks wrong is held (its last published copy goes out
+      # again) and the others are published; see scripts/check.py.
       - name: Sanity checks
         if: inputs.rollback_to == ''
         env:
           GH_TOKEN: ${{ github.token }}
-          # Pull requests only report problems: upstream changes aren't theirs.
-          FORCE: ${{ (inputs.force || github.event_name == 'pull_request') && '1' || '' }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+          # Pull requests only report what they'd hold: upstream changes
+          # aren't theirs.
+          DRY_RUN: ${{ github.event_name == 'pull_request' && '1' || '' }}
         run: python3 scripts/check.py
+
+      # After the checks: lists held for 3 days count too.
+      - name: Freshness
+        id: freshness
+        if: inputs.rollback_to == ''
+        run: echo "stale=$(cat work/stale.txt 2>/dev/null)" >> "$GITHUB_OUTPUT"
 
       - name: Dry run on pull requests
         if: github.event_name == 'pull_request'
@@ -166,9 +171,10 @@ jobs:
         if: steps.deployment.outcome == 'failure' && steps.retry.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
-  # A list whose download has failed for 3 days or more (build.sh): fails the
-  # run, so GitHub emails about it. After publishing, which goes ahead anyway
-  # with the last good copy.
+  # A list whose download has failed for 3 days or more (build.sh), or that
+  # has looked wrong for 3 days and been held (check.py): fails the run, so
+  # GitHub emails about it. After publishing, which goes ahead anyway with
+  # the last good copy.
   freshness:
     needs: [build, deploy]
     if: always() && needs.build.result == 'success' && needs.build.outputs.stale != '' && github.event_name != 'pull_request'
@@ -177,5 +183,5 @@ jobs:
       - env:
           STALE: ${{ needs.build.outputs.stale }}
         run: |
-          echo "::error::Not updated for 3 days or more: $STALE. Apps keep the last good copy; see why the download fails in the Fetch filter lists step."
+          echo "::error::Not updated for 3 days or more: $STALE. Apps keep the last good copy; see why in the Fetch filter lists step (a failed download) or the Sanity checks step (a held list)."
           exit 1
