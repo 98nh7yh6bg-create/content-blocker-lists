@@ -7,3 +7,9 @@
 !   @@||example.org^$document
 !
 ! Push a change here and run the workflow (or wait for the daily run).
+!
+! CNN's video player asks for this ad settings file again the instant it's
+! refused, without end: about 850 times a second, a whole processor core,
+! even with the tab hidden (Lens on an iPhone 13 mini, 14 Dec 2026). The
+! ad company's other addresses stay blocked.
+@@||cdn-media.brightline.tv/config/$domain=cnn.com
