@@ -1,0 +1,8 @@
+! Our own hiding rules for the ads list, added after EasyList's. Unlike
+! EasyList's, they may be for every site (`##selector`): keep them few, and
+! only for names no real part of a page would have.
+!
+! An ad network's invisible link, laid over the whole page or video player:
+! every tap on play opened an ad and never reached the player (a live-stream
+! site, in Lens and Safari, 17 Dec 2026). It's inside the player's frame.
+###dontfoid

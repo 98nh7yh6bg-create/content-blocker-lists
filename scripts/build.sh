@@ -132,6 +132,8 @@ convert_source() {
   # (WebKit only applies exceptions within the same list, so each gets a copy.)
   printf '\n' >> "work/$name.txt"
   cat unbreak.txt >> "work/$name.txt"
+  # Our own hiding rules, which the dropping above would have taken out.
+  if [ "$name" = ads ]; then cat ads-own.txt >> "work/$name.txt"; fi
 
   "${CONVERTER:-./ConverterTool}" convert \
     --safari-version "$SAFARI_VERSION" \
