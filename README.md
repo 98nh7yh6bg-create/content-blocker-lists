@@ -87,6 +87,9 @@ the workflow by hand to publish right away). A real site the pop-ups list
 blocks whole goes in `popups-allow.txt` instead (it only affects that list).
 An everyday site on the adult list goes in `adult-allow.txt`.
 
+An ad EasyList misses on many sites can be hidden with a rule in `ads-own.txt`,
+which is added to the ads list only and may apply to every site.
+
 ## Safety checks
 
 A list looks wrong if it loses more than 20% of its rules since the last
