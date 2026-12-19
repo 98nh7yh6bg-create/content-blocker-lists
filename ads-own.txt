@@ -6,3 +6,8 @@
 ! every tap on play opened an ad and never reached the player (a live-stream
 ! site, in Lens and Safari, 17 Dec 2026). It's inside the player's frame.
 ###dontfoid
+!
+! Ads in the new x.com: their links carry Twitter's ad-click code. EasyList's
+! own rule for that code looks for a list name the site no longer has
+! (19 Dec 2026; a Lens user tried this one and it worked).
+x.com##div[role="article"]:has(a[href*="twclid="])
