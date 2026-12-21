@@ -270,10 +270,12 @@ print(f"extra-multi: {sum(l.startswith('||') for l in kept)} sites (the rest alr
 PY
 fi
 # uBlock Origin's ads and privacy filters, as one list; its version, the
-# newer of the two.
-if [ -f sources/extra-ublock-ads.txt ] || [ -f sources/extra-ublock-privacy.txt ]; then
-  cat sources/extra-ublock-ads.txt sources/extra-ublock-privacy.txt > sources/extra-ublock.txt 2>/dev/null
-  cat sources/extra-ublock-ads.txt.version sources/extra-ublock-privacy.txt.version 2>/dev/null | sort | tail -n 1 > sources/extra-ublock.txt.version
+# newer of the two. Both or neither: with one missing (its ads file was over a
+# week old on 21 Dec, which stopped the whole build here), the last published
+# copy is kept, as for any other list.
+if [ -f sources/extra-ublock-ads.txt ] && [ -f sources/extra-ublock-privacy.txt ]; then
+  cat sources/extra-ublock-ads.txt sources/extra-ublock-privacy.txt > sources/extra-ublock.txt
+  cat sources/extra-ublock-ads.txt.version sources/extra-ublock-privacy.txt.version | sort | tail -n 1 > sources/extra-ublock.txt.version
 fi
 convert extra-mobile extra-mobile.txt "AdGuard Mobile Ads filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional
 convert extra-trackers extra-trackers.txt "AdGuard Tracking Protection filter" "https://github.com/AdguardTeam/AdguardFilters" drop optional

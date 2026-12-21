@@ -142,10 +142,12 @@ fetch extra-multi.txt \
 # knows to spread malware (its whole-site version: the one with every
 # address is over WebKit's limit, 31 MB), and AdGuard's Mobile App Banners
 # ("open in app" prompts), in its iPhone version.
-fetch extra-ublock-ads.txt \
+# uBlock's go up to 30 days: they only change when someone edits them, and its
+# ads file went over a week without an edit (14 to 21 Dec).
+max_age=30 fetch extra-ublock-ads.txt \
   https://ublockorigin.github.io/uAssets/filters/filters.txt \
   https://ublockorigin.pages.dev/filters/filters.txt
-fetch extra-ublock-privacy.txt \
+max_age=30 fetch extra-ublock-privacy.txt \
   https://ublockorigin.github.io/uAssets/filters/privacy.txt \
   https://ublockorigin.pages.dev/filters/privacy.txt
 fetch extra-malware.txt \
