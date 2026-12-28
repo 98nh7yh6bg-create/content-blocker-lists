@@ -1,0 +1,11 @@
+
+! Our own fixes to the cookie list only. AdGuard/ABP syntax, one per line.
+!
+! These sites keep something back until consentmanager.net's cookie box is
+! answered: play3.de its videos, bike-magazin.de the whole page. EasyList's
+! cookie list has an exception for them and 27 others, but the converter
+! reads its `$script,subdocument` as "scripts inside frames", which lets
+! nothing through. So each kind gets a line of its own, for these two only:
+! the others work without the box, and some would show a pay-or-accept one.
+@@||consentmanager.net^$script,domain=bike-magazin.de|play3.de
+@@||consentmanager.net^$subdocument,domain=bike-magazin.de|play3.de
