@@ -128,6 +128,10 @@ convert_source() {
     # (`~example.com##.ad`), and their generic exceptions.
     grep -v -E '^(##|#@#|#\?#|#\$#|#@\$#|#@\?#)|^~[^#]*#[@$?]*#' "sources/$source" > "work/$name.txt" || true
   fi
+  if [ "$name" = ads ] && [ -f sources/antiadblock-kept.txt ]; then
+    printf '\n' >> "work/$name.txt"
+    cat sources/antiadblock-kept.txt >> "work/$name.txt"
+  fi
   # Our own fixes go last, so their exceptions override the list's rules.
   # (WebKit only applies exceptions within the same list, so each gets a copy.)
   printf '\n' >> "work/$name.txt"
@@ -173,6 +177,28 @@ print(f"{name}: {len(rules)} rules, {len(data)} bytes")
 PY
 }
 
+# EasyList's Adblock Warning Removal List goes in the ads list, so every
+# version of the app has it. Left out: its exceptions (they let ad files load
+# again, so a site won't notice), what EasyList and EasyPrivacy already block
+# (most of it), and its hiding rules for every site: they hid the box on 14
+# magazines (How-To Geek, XDA, Screen Rant…) but not what it does to the page,
+# which stayed dark and wouldn't scroll, with no x left to tap (30 Dec 2026).
+if [ -f sources/antiadblock.txt ]; then
+  python3 - <<'PY'
+import os, re
+known = set()
+for name in ("easylist.txt", "easyprivacy.txt"):
+    if os.path.exists(f"sources/{name}"):
+        known |= {line.strip().removesuffix("$third-party") for line in open(f"sources/{name}", encoding="utf-8") if line.startswith("||")}
+lines = [line.strip() for line in open("sources/antiadblock.txt", encoding="utf-8")]
+rules = [line for line in lines if line and line[0] not in "![" ]
+kept = [line for line in rules
+        if not line.startswith("@@") and not re.search(r"#@[$?]*#", line) and not re.match(r"(~[^#]*)?##", line)
+        and line.removesuffix("$third-party") not in known]
+open("sources/antiadblock-kept.txt", "w", encoding="utf-8").write("\n".join(kept) + "\n")
+print(f"ads: {len(kept)} of {len(rules)} rules of the Adblock Warning Removal List added")
+PY
+fi
 convert ads easylist.txt "EasyList" "https://easylist.to/"
 convert privacy easyprivacy.txt "EasyPrivacy" "https://easylist.to/"
 convert cookies easylist-cookie.txt "EasyList Cookie List" "https://easylist.to/" keep
@@ -357,7 +383,7 @@ manifest = {
     "checkEveryHours": 24,
     "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     "converter": sys.argv[1],
-    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake, Gambling mini and Multi PRO mini (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock filters and uBlock filters – Privacy (GPL-3.0); https://github.com/uBlockOrigin/uAssets. AdGuard Mobile App Banners filter (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. Online Malicious URL Blocklist (CC0 and MIT, from URLhaus, CC0); https://gitlab.com/malware-filter/urlhaus-filter",
+    "license": "EasyList, EasyPrivacy and Adblock Warning Removal List (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake, Gambling mini and Multi PRO mini (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock filters and uBlock filters – Privacy (GPL-3.0); https://github.com/uBlockOrigin/uAssets. AdGuard Mobile App Banners filter (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. Online Malicious URL Blocklist (CC0 and MIT, from URLhaus, CC0); https://gitlab.com/malware-filter/urlhaus-filter",
     "lists": lists,
     # Lists apps attach only when the user turns them on.
     "optionalLists": optional,

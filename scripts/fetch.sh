@@ -73,6 +73,10 @@ fetch easylist.txt \
 fetch easyprivacy.txt \
   https://easylist.to/easylist/easyprivacy.txt \
   https://easylist-downloads.adblockplus.org/easyprivacy.txt
+# EasyList's Adblock Warning Removal List ("turn off your ad blocker" boxes).
+# build.sh adds it to the ads list; without it, that list goes out as before.
+fetch antiadblock.txt \
+  https://easylist-downloads.adblockplus.org/antiadblockfilters.txt
 # No mirror: the Adblock Plus copy of this one stopped updating in March 2024.
 fetch easylist-cookie.txt \
   https://secure.fanboy.co.nz/fanboy-cookiemonster.txt
