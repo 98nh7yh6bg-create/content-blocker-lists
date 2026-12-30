@@ -183,6 +183,42 @@ fetch_youtube() {
 }
 fetch_youtube
 
+# The sites with Ad-Shield, whose "An ad blocker is preventing this page from
+# loading" screen no block list can stop: the names in tinyShield's public list
+# (Max, 30 Dec). Only the names, as `||site^` lines, never its code: the file
+# read has none, and anything in it that isn't a site's name is left out. So
+# are its few names for any ending (`example.tld`), which don't say which
+# sites they are. No date of its own, as for YouTube's.
+fetch_adwall() {
+  local url
+  for url in \
+    https://cdn.jsdelivr.net/npm/@filteringdev/tinyshield@latest/dist/grouped/metadata.json \
+    https://unpkg.com/@filteringdev/tinyshield@latest/dist/grouped/metadata.json; do
+    if curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 120 -o sources/adwall.json.tmp "$url" &&
+      python3 - sources/adwall.json.tmp sources/adwall.txt <<'PY'
+import json, re, sys
+site = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}")
+listed = json.load(open(sys.argv[1], encoding="utf-8"))["DomainMapping"]
+names = sorted(n for n in listed if len(n) <= 253 and site.fullmatch(n) and not n.endswith(".tld"))
+if len(names) < 1000:
+    sys.exit(f"only {len(names)} sites: not the list it was")
+open(sys.argv[2], "w", encoding="utf-8").write("".join(f"||{n}^\n" for n in names))
+print(f"adwall.txt: {len(names)} of {len(listed)} names")
+PY
+    then
+      rm -f sources/adwall.json.tmp
+      date -u +%Y%m%d%H%M > sources/adwall.txt.version
+      echo "adwall.txt: fetched from $url"
+      fetched=$((fetched + 1))
+      return
+    fi
+    echo "::warning::adwall.txt: couldn't use $url"
+  done
+  rm -f sources/adwall.json.tmp sources/adwall.txt
+  echo "::warning::adwall.txt: every source failed; keeping the last published copy"
+}
+fetch_adwall
+
 if [ "$fetched" -eq 0 ]; then
   echo "::error::No filter list could be fetched."
   exit 1

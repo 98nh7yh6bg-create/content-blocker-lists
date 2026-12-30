@@ -6,7 +6,8 @@ A list looks wrong when:
   for HaGeZi's "mini" lists, which swing a lot by themselves), or more
   than doubled (build.sh caps every list at WebKit's limit), or
 - one of its rules would block the main page of a major site, or
-- it's the adult list and names a major site (it would leave history).
+- it's the adult list and names a major site (it would leave history), or
+- it's the list of Ad-Shield's sites and names one of MUST_LOAD's.
 
 Such a list is held: the last published copy goes out again, and every
 other list is published as it is. (Until 9 Dec one odd list stopped them
@@ -48,7 +49,7 @@ SAME_SIZE = 0.10
 # Never let through by itself: a list that lost more than half.
 NEVER_SHRINK = 0.50
 HOLD_DAYS = int(os.environ.get("STALE_AFTER_DAYS", "3"))
-GROUPS = ("lists", "optionalLists", "domainLists", "pageRules", "languageLists", "extraLists")
+GROUPS = ("lists", "optionalLists", "domainLists", "pageRules", "languageLists", "extraLists", "siteLists")
 
 # Sites that must always load. A rule that blocks one of these pages outright
 # is almost certainly a mistake upstream.
@@ -147,10 +148,10 @@ NOT_ADULT = ["tumblr.com", "t.me", "discord.com", "twitch.tv", "patreon.com", "i
              "deviantart.com", "pixiv.net", "vimeo.com", "dailymotion.com", "tiktok.com"]
 
 
-def names_major_site(domains):
+def names_major_site(domains, others=()):
     """A major site a domain list names, itself or a parent of it."""
     listed = set(domains)
-    for host in [url.split("/")[2] for url in MUST_LOAD] + NOT_ADULT:
+    for host in [url.split("/")[2] for url in MUST_LOAD] + list(others):
         labels = host.split(".")
         for i in range(len(labels) - 1):
             if ".".join(labels[i:]) in listed:
@@ -209,10 +210,11 @@ def find_problems(manifest, before, held):
                 continue
             problems[entry["name"]] = (f"changed by {change:+.0%} ({old['rules']} -> {entry['rules']})", entry["rules"])
 
-    for entry in manifest.get("domainLists", []):
-        site = names_major_site(json.load(open(f"dist/{entry['file']}")))
-        if site:
-            problems[entry["name"]] = (f"names {site}", None)
+    for group, others in (("domainLists", NOT_ADULT), ("siteLists", ())):
+        for entry in manifest.get(group, []):
+            site = names_major_site(json.load(open(f"dist/{entry['file']}")), others)
+            if site:
+                problems[entry["name"]] = (f"names {site}", None)
 
     for group in ("lists", "optionalLists", "languageLists", "extraLists"):
         for entry in manifest.get(group, []):

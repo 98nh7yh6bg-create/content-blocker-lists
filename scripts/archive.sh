@@ -10,7 +10,7 @@ import json
 manifest = json.load(open("dist/manifest.json"))
 lists = manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("languageLists", []) + manifest.get("extraLists", [])
 print("\n".join("- {}: {:,} rules".format(l["source"], l["rules"]) for l in lists))
-for l in manifest.get("domainLists", []):
+for l in manifest.get("domainLists", []) + manifest.get("siteLists", []):
     print("- {}: {:,} domains".format(l["source"], l["rules"]))
 PY
 )
