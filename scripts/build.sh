@@ -33,6 +33,12 @@
 # apps don't read the key.
 set -euo pipefail
 
+# The converter is in Swift, which walks its sets in another order on every
+# run. The same rules then came out shuffled, with a new fingerprint, and
+# phones downloaded and prepared lists that hadn't changed (18 of 28 on
+# 30 Dec). This keeps the order the same.
+export SWIFT_DETERMINISTIC_HASHING=1
+
 SAFARI_VERSION=26
 MAX_RULES=150000
 mkdir -p dist work
