@@ -67,6 +67,16 @@ fetch() {
   echo "::warning::$file: every source failed; keeping the last published copy"
 }
 
+# HaGeZi's lists, from their own copies on GitLab and Codeberg, updated once a
+# day. GitHub suspended their account on 31 Dec 2026, for the fourth time, and
+# they ask everyone to use these. GitHub comes last, for if it's back.
+fetch_hagezi() {
+  fetch "$1" \
+    "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/$2" \
+    "https://codeberg.org/hagezi/mirror2/raw/branch/main/dns-blocklists/adblock/$2" \
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/$2"
+}
+
 fetch easylist.txt \
   https://easylist.to/easylist/easylist.txt \
   https://easylist-downloads.adblockplus.org/easylist.txt
@@ -79,12 +89,8 @@ fetch easylist-cookie.txt \
 fetch fanboy-annoyance.txt \
   https://secure.fanboy.co.nz/fanboy-annoyance.txt \
   https://easylist.to/easylist/fanboy-annoyance.txt
-fetch hagezi-popupads.txt \
-  https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/popupads.txt \
-  https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/popupads.txt
-fetch hagezi-nsfw.txt \
-  https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt \
-  https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/nsfw.txt
+fetch_hagezi hagezi-popupads.txt popupads.txt
+fetch_hagezi hagezi-nsfw.txt nsfw.txt
 
 # Each language's list, on top of EasyList, for sites in that language (build.sh
 # names the languages). Apps download only the ones for their phone's
@@ -126,17 +132,11 @@ fetch extra-mobile.txt \
   https://filters.adtidy.org/ios/filters/11_optimized.txt
 fetch extra-trackers.txt \
   https://filters.adtidy.org/ios/filters/3_optimized.txt
-fetch extra-scams.txt \
-  https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/fake.txt \
-  https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/fake.txt
-fetch extra-gambling.txt \
-  https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/gambling.mini.txt \
-  https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/gambling.mini.txt
+fetch_hagezi extra-scams.txt fake.txt
+fetch_hagezi extra-gambling.txt gambling.mini.txt
 # HaGeZi's Multi PRO, in its mini version (the full one is over WebKit's
 # 150,000 rules a list); a user asked for it (Max, 29 Nov).
-fetch extra-multi.txt \
-  https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.mini.txt \
-  https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.mini.txt
+fetch_hagezi extra-multi.txt pro.mini.txt
 # Three more (Max, 30 Nov): uBlock Origin's own filters (ads and privacy,
 # merged into one list by build.sh), malware-filter's list of sites URLhaus
 # knows to spread malware (its whole-site version: the one with every
