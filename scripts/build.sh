@@ -17,6 +17,10 @@
 # sorted JSON array of domains, under `domainLists`, which older apps don't
 # read either.
 #
+# Site lists (only Ad-Shield's sites so far) are made the same way, but under
+# `siteLists`: Lens versions before it download every domain list, and have no
+# use for this one.
+#
 # Page rules (only YouTube's so far) are names of data Lens takes out of a
 # page: under `pageRules`, which older apps don't read.
 #
@@ -59,7 +63,7 @@ convert() {
       version=$(gh release download "$tag" --pattern manifest.json --output - | python3 -c '
 import json, sys
 manifest = json.load(sys.stdin)
-entry = next((e for e in manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("domainLists", []) + manifest.get("pageRules", []) + manifest.get("languageLists", []) + manifest.get("extraLists", []) if e["name"] == sys.argv[1]), {})
+entry = next((e for e in manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("domainLists", []) + manifest.get("pageRules", []) + manifest.get("languageLists", []) + manifest.get("extraLists", []) + manifest.get("siteLists", []) if e["name"] == sys.argv[1]), {})
 print(entry.get("sourceVersion") or manifest["version"])' "$name") || version=""
       echo "$name" >> work/kept.txt
     elif [ -n "$optional" ]; then
@@ -299,6 +303,11 @@ convert extra-banners extra-banners.txt "AdGuard Mobile App Banners filter" "htt
 # download it and don't bundle it (GPL-3.0).
 convert adult hagezi-nsfw.txt "HaGeZi's NSFW" "https://github.com/hagezi/dns-blocklists" drop optional domains
 
+# The sites with Ad-Shield's "ad blocker" screen, where Lens uses its own small
+# fix: their names, from tinyShield's public list. None of its code. Apps
+# download it and don't bundle it.
+convert adwall adwall.txt "tinyShield" "https://github.com/FilteringDev/tinyShield" drop optional domains
+
 # The parts of YouTube's data Lens takes out, as names, from uBlock Origin's
 # and AdGuard's rules. Apps download it and don't bundle it (GPL-3.0).
 if [ -f sources/youtube.txt ]; then
@@ -313,6 +322,9 @@ lists = [json.load(open(f"work/entries/{name}.json")) for name in ("ads", "priva
 optional = [json.load(open(f"work/entries/{name}.json")) for name in ("annoyances",) if os.path.exists(f"work/entries/{name}.json")]
 domains = [json.load(open(f"work/entries/{name}.json")) for name in ("adult",) if os.path.exists(f"work/entries/{name}.json")]
 pages = [json.load(open(f"work/entries/{name}.json")) for name in ("youtube",) if os.path.exists(f"work/entries/{name}.json")]
+sites = [json.load(open(f"work/entries/{name}.json")) for name in ("adwall",) if os.path.exists(f"work/entries/{name}.json")]
+for entry in sites:
+    entry["license"] = "MPL-2.0"
 # The languages each language list is for (ISO 639 codes, as apps read the
 # phone's languages), and its licence, which apps show with its name. RU
 # AdList also covers Ukrainian, Belarusian, Kazakh and Uzbek sites.
@@ -363,12 +375,15 @@ manifest = {
     "checkEveryHours": 24,
     "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     "converter": sys.argv[1],
-    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake, Gambling mini and Multi PRO mini (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock filters and uBlock filters – Privacy (GPL-3.0); https://github.com/uBlockOrigin/uAssets. AdGuard Mobile App Banners filter (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. Online Malicious URL Blocklist (CC0 and MIT, from URLhaus, CC0); https://gitlab.com/malware-filter/urlhaus-filter",
+    "license": "EasyList and EasyPrivacy (CC BY-SA 3.0), Fanboy's Annoyance List and EasyList Cookie List (CC BY 3.0); https://easylist.to/. HaGeZi's Pop-Up Ads and NSFW (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock Origin's and AdGuard's rules (GPL-3.0); https://github.com/uBlockOrigin/uAssets, https://github.com/AdguardTeam/AdguardFilters. EasyList's language lists (CC BY-SA 3.0), RU AdList (CC BY 3.0), Liste FR (CC BY-SA 3.0), AdGuard Japanese and Turkish filters (GPL-3.0), filterslists-KO (GPL-3.0); https://github.com/FilteringDev/filterslists-KO. Greek AdBlock Filter (CC BY-SA 4.0); https://github.com/kargig/greek-adblockplus-filter. AdGuard Mobile Ads and Tracking Protection filters (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. HaGeZi's Fake, Gambling mini and Multi PRO mini (GPL-3.0); https://github.com/hagezi/dns-blocklists. uBlock filters and uBlock filters – Privacy (GPL-3.0); https://github.com/uBlockOrigin/uAssets. AdGuard Mobile App Banners filter (GPL-3.0); https://github.com/AdguardTeam/AdguardFilters. Online Malicious URL Blocklist (CC0 and MIT, from URLhaus, CC0); https://gitlab.com/malware-filter/urlhaus-filter. The names of sites in tinyShield's list (MPL-2.0); https://github.com/FilteringDev/tinyShield",
     "lists": lists,
     # Lists apps attach only when the user turns them on.
     "optionalLists": optional,
     # Sorted domains, each counting for its subdomains: not content blockers.
     "domainLists": domains,
+    # Sites where the app uses a fix of its own, sorted as above: older apps
+    # don't read these.
+    "siteLists": sites,
     # Names of data taken out of a page: not content blockers.
     "pageRules": pages,
     # Content blockers for sites in one language: apps download those for
@@ -394,7 +409,7 @@ limit = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=i
 manifest = json.load(open("dist/manifest.json"))
 kept = set(open("work/kept.txt").read().split()) if os.path.exists("work/kept.txt") else set()
 stale = []
-for entry in manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("domainLists", []) + manifest.get("pageRules", []) + manifest.get("languageLists", []) + manifest.get("extraLists", []):
+for entry in manifest["lists"] + manifest.get("optionalLists", []) + manifest.get("domainLists", []) + manifest.get("pageRules", []) + manifest.get("languageLists", []) + manifest.get("extraLists", []) + manifest.get("siteLists", []):
     version = str(entry.get("sourceVersion") or "")
     if entry["name"] in kept and version:
         updated = datetime.datetime.strptime(version[:12], "%Y%m%d%H%M").replace(tzinfo=datetime.timezone.utc)

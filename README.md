@@ -52,6 +52,13 @@ Pull requests run the whole build as a dry run without publishing.
   a site against it on the phone before saving a visit to history. Listed
   under `domainLists` (its `rules` is the number of domains), which older
   app builds don't read. Apps download it; they don't bundle it.
+- `adwall.json` – sites with Ad-Shield, whose "An ad blocker is preventing this
+  page from loading" screen no block list can stop, as a sorted JSON array of
+  domains (each counts for its subdomains): the names in
+  [tinyShield's](https://github.com/FilteringDev/tinyShield) public list
+  (MPL-2.0), and none of its code. Not a content blocker: Lens uses its own small
+  fix on these sites. Listed under `siteLists` (its `rules` is the number of
+  domains), which older app builds don't read. Apps download it; they don't bundle it.
 - `youtube.json` – the parts of YouTube's data Lens takes out, as a JSON array
   of names (`adPlacements`, `playerResponse.playerAds`...), from the YouTube rules
   in [uBlock Origin's](https://github.com/uBlockOrigin/uAssets) and
@@ -97,8 +104,8 @@ cookie list only.
 
 A list looks wrong if it loses more than 20% of its rules since the last
 published build (50% for HaGeZi's "mini" lists, extra-multi and extra-gambling, which
-swing a lot from day to day), or more than doubles, or if any rule would block the main page of a major site, or if the adult list
-names a major site. That list is held: its last published copy goes out again,
+swing a lot from day to day), or more than doubles, or if any rule would block the main page of a major site, if the adult list
+names a major site, or if the list of Ad-Shield's sites names one of the sites that must always load. That list is held: its last published copy goes out again,
 and the other lists are published as usual. If the next day's build has about the
 same new size (within 10%), the change is real and goes out; a list that lost more
 than half never does by itself. A list held for 3 days fails the run (after
@@ -130,7 +137,7 @@ terms: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (EasyList
 is dual licensed with GPLv3). The annoyances list is derived from Fanboy's Annoyance
 List and the cookie list from the EasyList Cookie List, both
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The pop-ups list is derived from
-HaGeZi's Pop-Up Ads, and the adult list from HaGeZi's NSFW, [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). `youtube.json` is derived from uBlock Origin's and AdGuard's lists, GPL-3.0 too. The build scripts are MIT licensed.
+HaGeZi's Pop-Up Ads, and the adult list from HaGeZi's NSFW, [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). `youtube.json` is derived from uBlock Origin's and AdGuard's lists, GPL-3.0 too. `adwall.json` is derived from tinyShield's list of sites and available under the same terms, [MPL-2.0](https://www.mozilla.org/MPL/2.0/). The build scripts are MIT licensed.
 
 ## The App Store's build (for Lens's TestFlight testers)
 
