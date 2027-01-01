@@ -13,3 +13,8 @@
 ! even with the tab hidden (Lens on an iPhone 13 mini, 14 Dec 2026). The
 ! ad company's other addresses stay blocked.
 @@||cdn-media.brightline.tv/config/$domain=cnn.com
+!
+! PCMag's pages need this small file of their own as they start: without it,
+! the sections of its reviews mostly didn't open when tapped (a user, 31 Dec
+! 2026). The file sends nothing itself; Google's own scripts stay blocked.
+@@||pcmag.com/js/ga.js
